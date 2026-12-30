@@ -110,11 +110,22 @@ footer .rama{filter:brightness(0) invert(1)}
 .carrusel img{width:100%;height:100%;object-fit:cover;border-radius:18px}
 .puntos button{width:12px;height:12px;margin:14px 5px 0;border-radius:50%;border:1px solid var(--salvia-osc);background:transparent;cursor:pointer}
 .puntos button[aria-current=true]{background:var(--salvia-osc)}
+.acciones{display:flex;flex-direction:column;align-items:center}
+.boton.sec{background:transparent;color:var(--salvia-osc);border:1px solid var(--salvia-osc)}
+.persona{border:1px solid #c5ceb8;border-radius:14px;padding:16px 14px 2px;margin-bottom:14px}
+.persona legend{font-weight:500;padding:0 6px}
+.anadir,.quitar{font:400 15px var(--cuerpo);color:var(--salvia-osc);background:transparent;cursor:pointer}
+.anadir{width:100%;padding:12px;border:1px dashed var(--salvia-osc);border-radius:40px;margin-bottom:18px}
+.quitar{border:0;text-decoration:underline;padding:6px 0;margin-bottom:10px}
+#resumen{max-width:460px;margin:28px auto 0;text-align:left;overflow-wrap:anywhere}
+#resumen h3{text-align:center}
+#resumen dt{font-weight:500;margin-top:12px}
+#resumen .boton{width:100%}
 </style>
 </head>
 <body>
 <nav><a href="#lugar">Lugares</a><a href="#gran-dia">El gran día</a><a href="#alojamiento">Invitados</a><a href="#confirmar">Confirmar</a><a href="#dudas">Dudas</a><a href="#contacto">Contacto</a></nav>
-<header><div class="arco"><img class="rama" src="rama.png" alt=""><p class="casamos">¡Nos casamos!</p><h1>Irene <em>&amp;</em> José María</h1><p>Sábado, 25 de septiembre de 2027<br>Sevilla</p><div id="cuenta" aria-label="Cuenta atrás"></div><a class="boton" href="boda.ics">Añadir al calendario</a></div></header>
+<header><div class="arco"><img class="rama" src="rama.png" alt=""><p class="casamos">¡Nos casamos!</p><h1>Irene <em>&amp;</em> José María</h1><p>Sábado, 25 de septiembre de 2027<br>Sevilla</p><div id="cuenta" aria-label="Cuenta atrás"></div><div class="acciones"><a class="boton" href="#confirmar">Confirmar asistencia</a><a class="boton sec" href="boda.ics">Añadir al calendario</a></div></div></header>
 <section id="lugar"><div class="ancho"><img class="rama" src="rama.png" alt=""><h2>Dónde será</h2>
 <div class="rejilla mapas"><article class="tarjeta"><!-- ✏️ Subid "basilica.png" junto a index.html -->
 <img class="foto-lugar" src="basilica.png" alt="Basílica de la Macarena" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
@@ -158,15 +169,16 @@ footer .rama{filter:brightness(0) invert(1)}
     </label>
     <label>Teléfono<input type="tel" name="Teléfono" autocomplete="tel"></label>
     <fieldset id="si-voy" style="border:0;min-width:0">
-    <label>Nombres de tus acompañantes<input name="Acompañantes"></label>
-    <label>Alergias o intolerancias (tuyas o de tus acompañantes)<input name="Alergias"></label>
+        <label>Tus alergias o intolerancias<input name="Alergias"></label>
     <label>¿Usaréis el autobús?
       <select name="Autobús"><option>No</option><option>Solo ida</option><option>Solo vuelta</option><option>Ida y vuelta</option></select>
     </label>
     <label>¿A qué nos acompañarás?<select name="Asiste a"><option>Ceremonia y celebración</option><option>Solo ceremonia</option><option>Solo celebración</option></select></label>
     <label>¿Cuántos niños vienen contigo?<input type="number" name="Niños" min="0" max="10" inputmode="numeric"></label>
-    <label>¿Necesitas un menú especial?<select name="Menú"><option>No</option><option>Vegetariano</option><option>Vegano</option><option>Sin gluten</option><option>Infantil</option><option>Otro (lo cuento en el mensaje)</option></select></label>
+    <label>Tu menú especial<select name="Menú"><option>No</option><option>Vegetariano</option><option>Vegano</option><option>Sin gluten</option><option>Infantil</option><option>Otro (lo cuento en el mensaje)</option></select></label>
     <label>Una canción que no puede faltar<input name="Canción"></label>
+    <div id="acompanantes"></div>
+    <button class="anadir" type="button" id="anadir">+ Añadir acompañante</button>
     </fieldset>
     <label>Mensaje<textarea name="Mensaje" rows="3"></textarea></label>
     <input type="checkbox" name="botcheck" class="trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -175,6 +187,7 @@ footer .rama{filter:brightness(0) invert(1)}
     <button class="boton" type="submit">Enviar confirmación</button>
     <p id="estado" role="status"></p>
   </form>
+  <div id="resumen" class="tarjeta" tabindex="-1" hidden></div>
 </div></section>
 <section id="regalo"><div class="ancho"><svg class="dibujo" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 24h48v10H8zM12 34v24h40V34M32 24v34M32 24c-4-12-18-14-15-4 2 5 15 4 15 4zm0 0c4-12 18-14 15-4-2 5-15 4-15 4z"/></svg><h2>Regalo</h2>
 <p>Nuestro mejor regalo es teneros cerca.<br>Si queréis tener un detalle, <a href="#contacto">escribidnos</a>.</p>
@@ -210,6 +223,52 @@ function ajustar(){
 }
 formulario.elements["Asistencia"].addEventListener("change", ajustar);
 formulario.addEventListener("reset", () => setTimeout(ajustar));
+// Acompañantes: un bloque por persona
+const lista = document.getElementById("acompanantes");
+const resumen = document.getElementById("resumen");
+function numerar(){
+  [...lista.children].forEach((f,i) => f.querySelector("legend").textContent = "Acompañante " + (i+1));
+}
+document.getElementById("anadir").addEventListener("click", () => {
+  const f = document.createElement("fieldset");
+  f.className = "persona";
+  f.innerHTML = `<legend></legend>
+    <label>Nombre y apellidos *<input data-campo="nombre" required></label>
+    <label>Menú especial<select data-campo="menu">${formulario.elements["Menú"].innerHTML}</select></label>
+    <label>Alergias o intolerancias<input data-campo="alergias"></label>
+    <button type="button" class="quitar">Quitar acompañante</button>`;
+  f.querySelector("select").selectedIndex = 0;
+  f.querySelector(".quitar").onclick = () => { f.remove(); numerar(); };
+  lista.append(f);
+  numerar();
+  f.querySelector("input").focus();
+});
+formulario.addEventListener("reset", () => lista.replaceChildren());
+
+function mostrarResumen(datos){
+  const nombres = {name:"Nombre", email:"Correo", "Menú":"Tu menú", Alergias:"Tus alergias"};
+  const dl = document.createElement("dl");
+  Object.entries(datos).forEach(([k,v]) => {
+    if (!v || /access_key|subject|botcheck|captcha/.test(k)) return;
+    const dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = nombres[k] || k;
+    dd.textContent = v;
+    dl.append(dt, dd);
+  });
+  const h3 = document.createElement("h3");
+  h3.textContent = "¡Gracias! Esto es lo que hemos recibido";
+  const nota = document.createElement("p");
+  nota.className = "nota";
+  nota.textContent = "Haz una captura si quieres guardarlo. Para cambiar algo, escríbenos.";
+  const otra = document.createElement("button");
+  otra.type = "button"; otra.className = "boton"; otra.textContent = "Enviar otra respuesta";
+  otra.onclick = () => { resumen.hidden = true; formulario.hidden = false; estado.textContent = ""; formulario.scrollIntoView(); };
+  resumen.replaceChildren(h3, dl, nota, otra);
+  formulario.hidden = true;
+  resumen.hidden = false;
+  resumen.focus({preventScroll:true});
+  document.getElementById("confirmar").scrollIntoView();
+}
 let primerToque = Date.now();
 formulario.addEventListener("focusin", () => primerToque = Date.now(), {once:true});
 formulario.addEventListener("submit", async (e) => {
@@ -225,6 +284,10 @@ formulario.addEventListener("submit", async (e) => {
     return;
   }
   const datos = Object.fromEntries(new FormData(formulario));
+  if (!siVoy.disabled) [...lista.children].forEach((f,i) => {
+    const v = c => f.querySelector(`[data-campo=${c}]`).value.trim();
+    datos["Acompañante " + (i+1)] = `${v("nombre")} · Menú especial: ${v("menu")} · Alergias: ${v("alergias") || "ninguna"}`;
+  });
   datos.access_key = CLAVE;
   datos.subject = "Confirmación de boda: " + datos.name;
   boton.disabled = true;
@@ -237,8 +300,8 @@ formulario.addEventListener("submit", async (e) => {
     });
     const respuesta = await r.json();
     if (!respuesta.success) throw new Error(respuesta.message);
+    mostrarResumen(datos);
     formulario.reset();
-    estado.textContent = "¡Gracias! Hemos recibido tu respuesta.";
   } catch (error) {
     estado.textContent = "No se ha podido enviar. Inténtalo de nuevo o escríbenos directamente.";
   }
