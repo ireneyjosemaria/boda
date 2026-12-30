@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//boda//ES
+BEGIN:VEVENT
+UID:boda-20270925@ireneyjosemaria
+DTSTAMP:20261230T000000Z
+DTSTART:20270925T110000Z
+DTEND:20270925T230000Z
+SUMMARY:Boda de Irene y José María
+LOCATION:Basílica de la Macarena\, Calle Bécquer 1\, Sevilla
+DESCRIPTION:Ceremonia a las 13:00. Después\, Hacienda El Pino de San José.
+END:VEVENT
+END:VCALENDAR
